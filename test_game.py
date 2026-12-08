@@ -1,0 +1,66 @@
+import os
+os.environ["SDL_VIDEODRIVER"]="dummy"
+os.environ["SDL_AUDIODRIVER"]="dummy"
+import unittest
+import pygame as pg
+from game import World, DT, draw_world
+
+class Tests(unittest.TestCase):
+    def setUp(self):
+        self.w=World(seed=42)
+    def test_mutation_and_reset(self):
+        baseline={k:tuple(r) for k,r in self.w.solids.items()}
+        for _ in range(50):
+            prev=self.w.director.selected.copy()
+            self.w.die("test")
+            for z in self.w.data["zones"]:
+                a=z["variants"][prev[z["id"]]]["action"]
+                b=z["variants"][self.w.director.selected[z["id"]]]["action"]
+                self.assertNotEqual(a,b)
+            self.w.reset()
+            self.assertEqual(baseline,{k:tuple(r) for k,r in self.w.solids.items()})
+            self.assertFalse(self.w.hazards)
+            self.assertEqual(self.w.p.topleft,tuple(self.w.data["spawn"]))
+        self.assertEqual(self.w.deaths,50)
+    def test_every_variant_warns_and_fires(self):
+        for z in self.w.data["zones"]:
+            for i,v in enumerate(z["variants"]):
+                self.w.reset()
+                self.w.director.selected[z["id"]]=i
+                self.w.trigger(z)
+                s=self.w.traps[z["id"]]
+                self.w.time=v["warning"]-.01
+                self.w.update_traps(DT)
+                self.assertFalse(s["fired"])
+                self.w.time=v["warning"]+.01
+                self.w.update_traps(DT)
+                self.assertTrue(s["fired"])
+                a=v["action"]
+                if a=="open": self.assertIn(v["target_id"],self.w.hidden)
+                elif a=="physics": self.assertGreater(self.w.invert_until,self.w.time)
+                elif a=="move":
+                    self.w.time+=.2
+                    self.w.update_traps(DT)
+                    self.assertNotEqual(self.w.solids[v["target_id"]],self.w.original[v["target_id"]])
+                else: self.assertTrue(self.w.hazards)
+    def test_physics_jump_and_death(self):
+        for _ in range(15): self.w.step()
+        self.assertTrue(self.w.grounded)
+        y=self.w.p.y
+        for _ in range(25): self.w.step(1,True)
+        self.assertLess(self.w.p.y,y)
+        self.w.y=650
+        self.w.step()
+        self.assertTrue(self.w.dead)
+    def test_goal(self):
+        self.w.x=3170;self.w.y=420
+        self.w.step()
+        self.assertTrue(self.w.won)
+    def test_render(self):
+        pg.init()
+        s=pg.Surface((960,600))
+        font=pg.font.Font(None,24)
+        draw_world(s,self.w,font,font,True)
+        pg.quit()
+
+if __name__=="__main__": unittest.main()

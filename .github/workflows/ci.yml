@@ -1,0 +1,26 @@
+name: Trappp MVP
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.4'
+      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: python -m unittest -v
+      - run: python -m PyInstaller --noconfirm --onedir --windowed --name Trappp --add-data "level.json;." --add-data "catalog.json;." game.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Trappp-Windows
+          path: dist/Trappp/
+          if-no-files-found: error

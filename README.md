@@ -1,3 +1,21 @@
-# Trappp
+# Trappp — La confianza es la trampa
 
-Plataformas 2D de trampas mutantes. MVP en desarrollo: escenario fijo, reglas dinámicas por identificador y reinicio completo tras cada muerte.
+MVP de plataformas 2D con Python 3.14 y Pygame-CE. Nivel horizontal de 3250 px, seis zonas mutantes, personaje humanoide animado y salida. No usa Godot ni recursos externos.
+
+## Jugar
+```powershell
+py -3.14 -m pip install -r requirements.txt
+py -3.14 game.py
+```
+A/D o flechas para caminar, espacio/W/arriba para saltar (mantener repite), R para reiniciar y mutar, F3 para depurar, Escape para salir.
+
+## Arquitectura
+- level.json: objetos con IDs, sensores y variantes por zona.
+- catalog.json: siete acciones interpretables por el runtime.
+- Director: conserva historial de causa y posición; al morir cambia la familia de trampa de cada zona, sin cambiar la geometría original. Por ahora elección pseudoaleatoria local, no LLM.
+- World: física a 120 Hz, colisiones, aviso de 650 ms, activación, respawn y meta.
+- test_game.py: regresiones de mutación, reinicio, acciones, física, meta y render.
+- Actions: pruebas y empaquetado Windows portable.
+
+## Limitaciones MVP
+El aviso es un mínimo temporal, no una prueba formal de que todas las combinaciones sean superables. Falta playtesting completo, audio, catálogo extendido y director Ollama. La geometría es fija; los objetos dinámicos pueden moverse o desaparecer durante el intento y vuelven a su posición al reiniciar.

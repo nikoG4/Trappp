@@ -1,0 +1,23 @@
+{
+  "open": {
+    "description": "Retira la superficie tras aviso."
+  },
+  "spikes": {
+    "description": "Puas emergen desde la superficie, luego se retraen."
+  },
+  "move": {
+    "description": "Desplaza la plataforma horizontalmente y la restaura."
+  },
+  "projectile": {
+    "description": "Dispara desde un extremo, con linea de aviso."
+  },
+  "ceiling": {
+    "description": "Bloque cae desde arriba y desaparece al impacto."
+  },
+  "boulder": {
+    "description": "Roca rueda desde un extremo de la zona."
+  },
+  "physics": {
+    "description": "Invierte controles temporalmente tras aviso."
+  }
+}

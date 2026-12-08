@@ -1,0 +1,504 @@
+{
+  "width": 3250,
+  "height": 600,
+  "spawn": [
+    70,
+    462
+  ],
+  "goal": [
+    3170,
+    403,
+    38,
+    62
+  ],
+  "objects": [
+    {
+      "id": "start",
+      "type": "floor",
+      "x": 0,
+      "y": 500,
+      "w": 420,
+      "h": 100
+    },
+    {
+      "id": "hall_tile",
+      "type": "floor",
+      "x": 420,
+      "y": 500,
+      "w": 100,
+      "h": 100
+    },
+    {
+      "id": "hall_end",
+      "type": "floor",
+      "x": 520,
+      "y": 500,
+      "w": 180,
+      "h": 100
+    },
+    {
+      "id": "step_a",
+      "type": "floor",
+      "x": 700,
+      "y": 465,
+      "w": 135,
+      "h": 135
+    },
+    {
+      "id": "step_b",
+      "type": "floor",
+      "x": 835,
+      "y": 425,
+      "w": 110,
+      "h": 175
+    },
+    {
+      "id": "step_c",
+      "type": "floor",
+      "x": 945,
+      "y": 385,
+      "w": 145,
+      "h": 215
+    },
+    {
+      "id": "step_end",
+      "type": "floor",
+      "x": 1090,
+      "y": 425,
+      "w": 115,
+      "h": 175
+    },
+    {
+      "id": "bridge_a",
+      "type": "platform",
+      "x": 1280,
+      "y": 425,
+      "w": 135,
+      "h": 24
+    },
+    {
+      "id": "bridge_b",
+      "type": "platform",
+      "x": 1490,
+      "y": 455,
+      "w": 120,
+      "h": 24
+    },
+    {
+      "id": "chase_start",
+      "type": "floor",
+      "x": 1660,
+      "y": 500,
+      "w": 200,
+      "h": 100
+    },
+    {
+      "id": "chase_tile",
+      "type": "floor",
+      "x": 1860,
+      "y": 500,
+      "w": 110,
+      "h": 100
+    },
+    {
+      "id": "chase_end",
+      "type": "floor",
+      "x": 1970,
+      "y": 500,
+      "w": 220,
+      "h": 100
+    },
+    {
+      "id": "last_start",
+      "type": "floor",
+      "x": 2270,
+      "y": 500,
+      "w": 140,
+      "h": 100
+    },
+    {
+      "id": "last_tile",
+      "type": "floor",
+      "x": 2410,
+      "y": 500,
+      "w": 100,
+      "h": 100
+    },
+    {
+      "id": "last_end",
+      "type": "floor",
+      "x": 2510,
+      "y": 500,
+      "w": 190,
+      "h": 100
+    },
+    {
+      "id": "exit_start",
+      "type": "floor",
+      "x": 2770,
+      "y": 465,
+      "w": 130,
+      "h": 135
+    },
+    {
+      "id": "exit_tile",
+      "type": "floor",
+      "x": 2900,
+      "y": 465,
+      "w": 100,
+      "h": 135
+    },
+    {
+      "id": "exit_end",
+      "type": "floor",
+      "x": 3000,
+      "y": 465,
+      "w": 250,
+      "h": 135
+    }
+  ],
+  "zones": [
+    {
+      "id": "hall",
+      "name": "El suelo mentiroso",
+      "x": 280,
+      "variants": [
+        {
+          "id": "hall_0",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "hall_sensor",
+            "x": 280
+          },
+          "action": "open",
+          "target_id": "hall_tile",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "hall_1",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "hall_sensor",
+            "x": 280
+          },
+          "action": "spikes",
+          "target_id": "hall_tile",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "hall_2",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "hall_sensor",
+            "x": 280
+          },
+          "action": "projectile",
+          "target_id": "hall_tile",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "hall_3",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "hall_sensor",
+            "x": 280
+          },
+          "action": "ceiling",
+          "target_id": "hall_tile",
+          "direction": 1,
+          "warning": 0.65
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "name": "Escalones traidores",
+      "x": 735,
+      "variants": [
+        {
+          "id": "steps_0",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "steps_sensor",
+            "x": 735
+          },
+          "action": "move",
+          "target_id": "step_b",
+          "direction": -1,
+          "warning": 0.65
+        },
+        {
+          "id": "steps_1",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "steps_sensor",
+            "x": 735
+          },
+          "action": "ceiling",
+          "target_id": "step_b",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "steps_2",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "steps_sensor",
+            "x": 735
+          },
+          "action": "open",
+          "target_id": "step_b",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "steps_3",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "steps_sensor",
+            "x": 735
+          },
+          "action": "spikes",
+          "target_id": "step_a",
+          "direction": 1,
+          "warning": 0.65
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "name": "Puente bajo fuego",
+      "x": 1190,
+      "variants": [
+        {
+          "id": "bridge_0",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "bridge_sensor",
+            "x": 1190
+          },
+          "action": "projectile",
+          "target_id": "bridge_a",
+          "direction": -1,
+          "warning": 0.65
+        },
+        {
+          "id": "bridge_1",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "bridge_sensor",
+            "x": 1190
+          },
+          "action": "move",
+          "target_id": "bridge_a",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "bridge_2",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "bridge_sensor",
+            "x": 1190
+          },
+          "action": "open",
+          "target_id": "bridge_a",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "bridge_3",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "bridge_sensor",
+            "x": 1190
+          },
+          "action": "projectile",
+          "target_id": "bridge_b",
+          "direction": 1,
+          "warning": 0.65
+        }
+      ]
+    },
+    {
+      "id": "boulder",
+      "name": "La persecucion",
+      "x": 1700,
+      "variants": [
+        {
+          "id": "boulder_0",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "boulder_sensor",
+            "x": 1700
+          },
+          "action": "boulder",
+          "target_id": "chase_tile",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "boulder_1",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "boulder_sensor",
+            "x": 1700
+          },
+          "action": "open",
+          "target_id": "chase_tile",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "boulder_2",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "boulder_sensor",
+            "x": 1700
+          },
+          "action": "boulder",
+          "target_id": "chase_tile",
+          "direction": -1,
+          "warning": 0.65
+        },
+        {
+          "id": "boulder_3",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "boulder_sensor",
+            "x": 1700
+          },
+          "action": "ceiling",
+          "target_id": "chase_tile",
+          "direction": 1,
+          "warning": 0.65
+        }
+      ]
+    },
+    {
+      "id": "gauntlet",
+      "name": "La ultima mentira",
+      "x": 2280,
+      "variants": [
+        {
+          "id": "gauntlet_0",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "gauntlet_sensor",
+            "x": 2280
+          },
+          "action": "spikes",
+          "target_id": "last_tile",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "gauntlet_1",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "gauntlet_sensor",
+            "x": 2280
+          },
+          "action": "projectile",
+          "target_id": "last_tile",
+          "direction": -1,
+          "warning": 0.65
+        },
+        {
+          "id": "gauntlet_2",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "gauntlet_sensor",
+            "x": 2280
+          },
+          "action": "ceiling",
+          "target_id": "last_tile",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "gauntlet_3",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "gauntlet_sensor",
+            "x": 2280
+          },
+          "action": "physics",
+          "target_id": "last_tile",
+          "direction": -1,
+          "warning": 0.65
+        },
+        {
+          "id": "gauntlet_4",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "gauntlet_sensor",
+            "x": 2280
+          },
+          "action": "open",
+          "target_id": "last_tile",
+          "direction": 1,
+          "warning": 0.65
+        }
+      ]
+    },
+    {
+      "id": "exit",
+      "name": "La puerta",
+      "x": 2800,
+      "variants": [
+        {
+          "id": "exit_0",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "exit_sensor",
+            "x": 2800
+          },
+          "action": "ceiling",
+          "target_id": "exit_tile",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "exit_1",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "exit_sensor",
+            "x": 2800
+          },
+          "action": "spikes",
+          "target_id": "exit_tile",
+          "direction": 1,
+          "warning": 0.65
+        },
+        {
+          "id": "exit_2",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "exit_sensor",
+            "x": 2800
+          },
+          "action": "move",
+          "target_id": "exit_tile",
+          "direction": -1,
+          "warning": 0.65
+        },
+        {
+          "id": "exit_3",
+          "trigger": {
+            "event": "enter_area",
+            "source_id": "exit_sensor",
+            "x": 2800
+          },
+          "action": "projectile",
+          "target_id": "exit_tile",
+          "direction": 1,
+          "warning": 0.65
+        }
+      ]
+    }
+  ]
+}
