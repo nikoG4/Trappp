@@ -17,6 +17,9 @@ ICE = (111, 220, 221)
 def load_level():
     return json.loads((ROOT / "level.json").read_text(encoding="utf-8"))
 
+def load_campaign():
+    return json.loads((ROOT / "campaign.json").read_text(encoding="utf-8"))
+
 class Director:
     def __init__(self, data, seed=None):
         self.data = data
@@ -187,9 +190,28 @@ class World:
         if not self.dead and self.p.colliderect(pg.Rect(*self.data["goal"])):
             self.won = True
 
-def draw_world(screen, world, font, small, debug=False):
+class Campaign:
+    def __init__(self, seed=None):
+        self.levels = load_campaign()
+        self.index = 0
+        self.seed = seed
+        self.total_deaths = 0
+        self.finished = False
+        self.world = World(self.levels[0], seed)
+    def advance(self):
+        if not self.world.won or self.finished:
+            return False
+        if self.index == len(self.levels)-1:
+            self.finished = True
+            return False
+        self.total_deaths += self.world.deaths
+        self.index += 1
+        self.world = World(self.levels[self.index], None if self.seed is None else self.seed+self.index)
+        return True
+
+def draw_world(screen, world, font, small, debug=False, campaign=None):
     cam = max(0, min(world.data["width"]-W, world.p.centerx-300))
-    screen.fill(BG)
+    screen.fill(tuple(world.data.get('palette', BG)))
     for i in range(9):
         bx = (i*230-int(cam*.23))% (W+250)-100
         pg.draw.rect(screen,(25,35,53),(bx,110+(i%3)*43,130,390))
@@ -253,7 +275,7 @@ def draw_world(screen, world, font, small, debug=False):
     pg.draw.circle(screen,ink,(x,y+7),8)
     pg.draw.circle(screen,BG,(x+world.facing*4,y+6),2)
     pg.draw.rect(screen,(13,20,32),(0,0,W,68))
-    screen.blit(font.render("TRAPPP   /   LA CONFIANZA ES LA TRAMPA",True,ink),(18,11))
+    screen.blit(font.render(f"TRAPPP / {campaign.index+1 if campaign else 1}/5 / {world.data.get('title', 'La confianza es la trampa')}",True,ink),(18,11))
     screen.blit(small.render(f"Intento {world.deaths+1}  |  Muertes {world.deaths}  |  A/D o flechas + ESPACIO  |  F3 debug",True,ICE),(18,40))
     pg.draw.rect(screen,(55,68,84),(W-215,20,190,8),border_radius=4)
     pg.draw.rect(screen,ICE,(W-215,20,round(190*world.p.centerx/world.data["width"]),8),border_radius=4)
@@ -266,10 +288,10 @@ def draw_world(screen, world, font, small, debug=False):
             screen.blit(small.render(z["id"]+": "+v["action"],True,ink),(18,110+i*20))
     if world.dead or world.won:
         overlay=pg.Surface((W,H),pg.SRCALPHA);overlay.fill((8,12,20,175));screen.blit(overlay,(0,0))
-        msg="ESCAPASTE" if world.won else "EL NIVEL HA CAMBIADO"
+        msg=("CAMPAÑA COMPLETADA" if campaign and campaign.index==len(campaign.levels)-1 else "NIVEL SUPERADO") if world.won else "EL NIVEL HA CAMBIADO"
         text=font.render(msg,True,ICE if world.won else RED)
         screen.blit(text,text.get_rect(center=(W//2,H//2)))
-        sub=small.render("R para nueva partida" if world.won else "Volviendo al inicio...",True,ink)
+        sub=small.render(("R para nueva partida" if not campaign or campaign.index==len(campaign.levels)-1 else "Siguiente nivel...") if world.won else "Volviendo al inicio...",True,ink)
         screen.blit(sub,sub.get_rect(center=(W//2,H//2+35)))
 
 def main():
@@ -279,8 +301,9 @@ def main():
     font=pg.font.SysFont("segoeui",22,bold=True)
     small=pg.font.SysFont("segoeui",16)
     clock=pg.time.Clock()
-    world=World()
-    acc=0.; death_timer=0.; debug=False
+    campaign=Campaign()
+    world=campaign.world
+    acc=0.; death_timer=0.; win_timer=0.; debug=False
     running=True
     while running:
         elapsed=min(clock.tick(60)/1000,.1)
@@ -290,7 +313,8 @@ def main():
                 if e.key==pg.K_ESCAPE: running=False
                 elif e.key==pg.K_F3: debug=not debug
                 elif e.key==pg.K_r:
-                    if world.won: world=World()
+                    if world.won and campaign.index==len(campaign.levels)-1:
+                        campaign=Campaign();world=campaign.world;win_timer=0.
                     elif not world.dead: world.die("reinicio")
         keys=pg.key.get_pressed()
         axis=int(keys[pg.K_d] or keys[pg.K_RIGHT])-int(keys[pg.K_a] or keys[pg.K_LEFT])
@@ -303,7 +327,11 @@ def main():
             death_timer+=elapsed
             if death_timer>=.7:
                 world.reset();death_timer=0.
-        draw_world(screen,world,font,small,debug)
+        if world.won and not campaign.finished:
+            win_timer+=elapsed
+            if win_timer>=1.2:
+                campaign.advance();world=campaign.world;win_timer=0.
+        draw_world(screen,world,font,small,debug,campaign)
         pg.display.flip()
     pg.quit()
 

@@ -3,7 +3,7 @@ os.environ["SDL_VIDEODRIVER"]="dummy"
 os.environ["SDL_AUDIODRIVER"]="dummy"
 import unittest
 import pygame as pg
-from game import World, DT, draw_world
+from game import World, DT, draw_world, Campaign, validate
 
 class Tests(unittest.TestCase):
     def setUp(self):
@@ -56,6 +56,21 @@ class Tests(unittest.TestCase):
         self.w.x=3170;self.w.y=420
         self.w.step()
         self.assertTrue(self.w.won)
+    def test_campaign(self):
+        c=Campaign(seed=7)
+        self.assertEqual(len(c.levels),5)
+        self.assertEqual(len({l["title"] for l in c.levels}),5)
+        self.assertFalse(c.advance())
+        for i in range(5):
+            self.assertEqual(c.index,i)
+            validate(c.world.data)
+            c.world.die("test")
+            c.world.reset()
+            self.assertEqual(c.world.p.topleft,tuple(c.world.data["spawn"]))
+            c.world.won=True
+            self.assertEqual(c.advance(),i<4)
+        self.assertTrue(c.finished)
+        self.assertEqual(c.total_deaths+c.world.deaths,5)
     def test_render(self):
         pg.init()
         s=pg.Surface((960,600))

@@ -1,6 +1,6 @@
 # Trappp — La confianza es la trampa
 
-MVP de plataformas 2D con Python 3.14 y Pygame-CE. Nivel horizontal de 3250 px, seis zonas mutantes, personaje humanoide animado y salida. No usa Godot ni recursos externos.
+MVP de plataformas 2D con Python 3.14 y Pygame-CE. Campaña de cinco niveles con seis zonas mutantes por nivel, personaje humanoide animado y salida. No usa Godot ni recursos externos.
 
 ## Jugar
 ```powershell
@@ -10,6 +10,7 @@ py -3.14 game.py
 A/D o flechas para caminar, espacio/W/arriba para saltar (mantener repite), R para reiniciar y mutar, F3 para depurar, Escape para salir.
 
 ## Arquitectura
+- campaign.json: cinco mapas con geometría fija y transición automática.
 - level.json: objetos con IDs, sensores y variantes por zona.
 - catalog.json: siete acciones interpretables por el runtime.
 - Director: conserva historial de causa y posición; al morir cambia la familia de trampa de cada zona, sin cambiar la geometría original. Por ahora elección pseudoaleatoria local, no LLM.
@@ -18,4 +19,4 @@ A/D o flechas para caminar, espacio/W/arriba para saltar (mantener repite), R pa
 - Actions: pruebas y empaquetado Windows portable.
 
 ## Limitaciones MVP
-El aviso es un mínimo temporal, no una prueba formal de que todas las combinaciones sean superables. Falta playtesting completo, audio, catálogo extendido y director Ollama. La geometría es fija; los objetos dinámicos pueden moverse o desaparecer durante el intento y vuelven a su posición al reiniciar.
+El aviso es un mínimo temporal, no una prueba formal de que todas las combinaciones sean superables. Los cinco mapas son variaciones iniciales de la misma estructura; falta diferenciarlos más y validar recorridos completos. Falta playtesting completo, audio, catálogo extendido y director Ollama. La geometría es fija; los objetos dinámicos pueden moverse o desaparecer durante el intento y vuelven a su posición al reiniciar.
