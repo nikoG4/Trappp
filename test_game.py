@@ -71,6 +71,23 @@ class Tests(unittest.TestCase):
             self.assertEqual(c.advance(),i<4)
         self.assertTrue(c.finished)
         self.assertEqual(c.total_deaths+c.world.deaths,5)
+    def test_distinct_layouts_and_jump_envelope(self):
+        c=Campaign(seed=3)
+        layouts=set()
+        for l in c.levels:
+            objs=sorted(l["objects"],key=lambda o:o["x"])
+            layouts.add(tuple((o["x"],o["y"],o["w"]) for o in objs))
+            for a,b in zip(objs,objs[1:]):
+                gap=max(0,b["x"]-a["x"]-a["w"])
+                rise=a["y"]-b["y"]
+                self.assertLessEqual(rise,80)
+                self.assertLessEqual(gap,100)
+            for z in l["zones"]:
+                for v in z["variants"]:
+                    target=next(o for o in objs if o["id"]==v["target_id"])
+                    self.assertGreaterEqual(v["trigger"]["x"],target["x"]-180)
+                    self.assertLess(v["trigger"]["x"],target["x"])
+        self.assertEqual(len(layouts),5)
     def test_render(self):
         pg.init()
         s=pg.Surface((960,600))

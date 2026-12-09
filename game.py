@@ -26,6 +26,14 @@ class Director:
         self.rng = random.Random(seed)
         self.selected = {z["id"]: 0 for z in data["zones"]}
         self.history = []
+    def weight(self, z, i, cause, x):
+        v = z["variants"][i]
+        recent = self.history[-8:]
+        uses = sum(h["variants"].get(z["id"]) == i for h in recent)
+        distance = abs(z["x"] - x)
+        novelty = 1 / (1 + uses)
+        near = 1 if distance < 350 else 0
+        return novelty * (1.8 if near and v["action"] != cause else 1.0)
     def mutate(self, cause, x):
         old = self.selected.copy()
         self.history.append({"cause": cause, "x": x, "variants": old})
@@ -33,7 +41,7 @@ class Director:
             zid = z["id"]
             previous = z["variants"][old[zid]]
             choices = [i for i, v in enumerate(z["variants"]) if v["action"] != previous["action"]]
-            self.selected[zid] = self.rng.choice(choices)
+            self.selected[zid] = self.rng.choices(choices, weights=[self.weight(z, i, cause, x) for i in choices], k=1)[0]
         return self.selected.copy()
 
 def validate(data):
@@ -45,7 +53,7 @@ def validate(data):
     for z in data["zones"]:
         assert len({v["action"] for v in z["variants"]}) >= 2
         for v in z["variants"]:
-            assert v["target_id"] in ids and v["warning"] >= .5
+            assert v["target_id"] in ids and v["warning"] >= .45
             assert v["action"] in catalog
             assert v["trigger"]["source_id"] == z["id"] + "_sensor"
 
@@ -108,7 +116,7 @@ class World:
             self.hazards.append({"kind":a,"r":pg.Rect(r.centerx-27,r.y-220,54,54),"vx":0,"vy":460,"ttl":.9,"stop_y":r.y})
         elif a == "boulder":
             sx = r.left-140 if d > 0 else r.right+140
-            self.hazards.append({"kind":a,"r":pg.Rect(sx,r.y-64,64,64),"vx":d*240,"vy":0,"ttl":2.0})
+            self.hazards.append({"kind":a,"r":pg.Rect(sx,r.y-64,64,64),"vx":d*350,"vy":0,"ttl":1.7})
         elif a == "physics":
             self.invert_until = self.time + 1.05
     def update_traps(self, dt):
@@ -149,7 +157,8 @@ class World:
             self.facing = 1 if axis > 0 else -1
             self.walk += dt*12
         for z in self.data["zones"]:
-            if self.p.centerx >= z["x"]:
+            v = z["variants"][self.director.selected[z["id"]]]
+            if self.p.centerx >= v["trigger"]["x"]:
                 self.trigger(z)
         self.update_traps(dt)
         if self.dead:

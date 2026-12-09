@@ -13,10 +13,10 @@ A/D o flechas para caminar, espacio/W/arriba para saltar (mantener repite), R pa
 - campaign.json: cinco mapas con geometría fija y transición automática.
 - level.json: objetos con IDs, sensores y variantes por zona.
 - catalog.json: siete acciones interpretables por el runtime.
-- Director: conserva historial de causa y posición; al morir cambia la familia de trampa de cada zona, sin cambiar la geometría original. Por ahora elección pseudoaleatoria local, no LLM.
-- World: física a 120 Hz, colisiones, aviso de 650 ms, activación, respawn y meta.
+- Director: conserva historial de causa y posición; al morir cambia la familia de trampa de cada zona, sin cambiar la geometría original. Selección local ponderada por historial reciente, causa y proximidad; no LLM.
+- World: física a 120 Hz, colisiones, avisos de 550–850 ms, activación, respawn y meta.
 - test_game.py: regresiones de mutación, reinicio, acciones, física, meta y render.
 - Actions: pruebas y empaquetado Windows portable.
 
 ## Limitaciones MVP
-El aviso es un mínimo temporal, no una prueba formal de que todas las combinaciones sean superables. Los cinco mapas son variaciones iniciales de la misma estructura; falta diferenciarlos más y validar recorridos completos. Falta playtesting completo, audio, catálogo extendido y director Ollama. La geometría es fija; los objetos dinámicos pueden moverse o desaparecer durante el intento y vuelven a su posición al reiniciar.
+El aviso es un mínimo temporal, no una prueba formal de que todas las combinaciones sean superables. Los cinco mapas tienen geometrías y perfiles de altura diferenciados; falta validar recorridos completos con trampas activas. Falta playtesting completo, audio, catálogo extendido y director Ollama. La geometría es fija; los objetos dinámicos pueden moverse o desaparecer durante el intento y vuelven a su posición al reiniciar.
