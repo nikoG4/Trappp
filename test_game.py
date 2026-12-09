@@ -130,6 +130,52 @@ class Tests(unittest.TestCase):
                 w.step(axis,jump)
                 if w.won or w.dead: break
             self.assertTrue(w.won,(level["title"],w.p.topleft,w.cause))
+    def test_active_spike_reaction_and_collision(self):
+        # Controlled flat arena: real sensor, warning, movement and collision.
+        # Same runtime as campaign; not a claim of full campaign solvability.
+        import copy
+        data=copy.deepcopy(self.w.data)
+        data["width"]=1000
+        data["spawn"]=[70,462]
+        data["goal"]=[950,462,30,38]
+        data["objects"]=[
+            dict(id="safe",x=0,y=500,w=300,h=100),
+            dict(id="danger",x=300,y=500,w=100,h=100),
+            dict(id="exit",x=400,y=500,w=600,h=100)]
+        z=dict(id="reaction",x=150,variants=[
+            dict(id="spike",action="spikes",target_id="danger",direction=1,
+                 warning=.65,trigger=dict(event="enter_area",source_id="reaction_sensor",x=150)),
+            dict(id="hole",action="open",target_id="danger",direction=1,
+                 warning=.65,trigger=dict(event="enter_area",source_id="reaction_sensor",x=150))])
+        data["zones"]=[z]
+        w=World(data,seed=5)
+        for _ in range(120):
+            w.step(1)
+            if w.traps: break
+        self.assertIn("reaction",w.traps)
+        self.assertFalse(w.traps["reaction"]["fired"])
+        # Retreat on warning, let danger expire, then finish with sensors on.
+        for _ in range(120): w.step(-1)
+        self.assertFalse(w.dead)
+        self.assertTrue(w.traps["reaction"]["fired"])
+        for _ in range(240): w.step()
+        self.assertFalse(w.hazards)
+        for _ in range(600):
+            w.step(1)
+            if w.won or w.dead: break
+        self.assertTrue(w.won)
+        # Ignoring the warning on the same route must be lethal.
+        w=World(data,seed=5)
+        for _ in range(240):
+            w.step(1)
+            if w.dead: break
+        self.assertTrue(w.dead)
+        self.assertEqual(w.cause,"spikes")
+        self.assertEqual(w.director.selected["reaction"],1)
+        w.reset()
+        self.assertFalse(w.hazards)
+        self.assertEqual(w.p.topleft,tuple(data["spawn"]))
+
     def test_render(self):
         pg.init()
         s=pg.Surface((960,600))

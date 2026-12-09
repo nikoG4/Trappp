@@ -19,3 +19,8 @@
 - HEAD 81f3b3d: CI 48240315204 falló exclusivamente en recorrido base de Las catacumbas (1523,625, caída); 8/9 pruebas pasaron, sin artefacto nuevo. Artefacto estable 16247351706 confirmado vigente.
 - Corregido piloto de prueba para frenar en centro de plataforma objetivo en vez de mantener avance durante todo salto descendente; conserva física real, sin teletransporte ni cambios de geometría. Simulación auxiliar JS reprodujo cinco recorridos exitosos; falta confirmación pygame. Mejoras de fondos y materiales por tema.
 - Siguiente: revisar CI y corregir cualquier ruta restante; probar rutas con trampas activas y verificar artefacto final.
+
+## 9 diciembre — ronda 7
+- HEAD dca711a: Actions 48249020387 verde; pruebas unittest y empaquetado confirmados, artefacto 16257013382 vigente (16840362 bytes). Los cinco recorridos base sin trampas pasan en Pygame.
+- Añadida prueba física de reacción con sensor y púas activos en arena controlada: retroceder ante aviso, esperar y alcanzar meta; ignorar aviso causa muerte y mutación. No equivale a recorrido completo de campaña con trampas activas. CI de esta prueba pendiente.
+- Última ronda: verificar CI, corregir si falla y entregar último artefacto verde. No introducir cambios arriesgados.
