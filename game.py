@@ -78,6 +78,8 @@ class World:
         self.walk = 0.
         self.time = 0.
         self.invert_until = 0.
+        self.speed_until = 0.
+        self.jump_until = 0.
         self.traps = {}
         self.hazards = []
         self.dead = False
@@ -115,10 +117,16 @@ class World:
         elif a == "ceiling":
             self.hazards.append({"kind":a,"r":pg.Rect(r.centerx-27,r.y-220,54,54),"vx":0,"vy":460,"ttl":.9,"stop_y":r.y})
         elif a == "boulder":
+            size = 82
             sx = r.left-140 if d > 0 else r.right+140
-            self.hazards.append({"kind":a,"r":pg.Rect(sx,r.y-64,64,64),"vx":d*350,"vy":0,"ttl":1.7})
+            self.hazards.append({"kind":a,"r":pg.Rect(sx,r.y-size,size,size),"vx":d*350,"vy":0,"ttl":1.7})
         elif a == "physics":
-            self.invert_until = self.time + 1.05
+            if v.get("effect") == "speed":
+                self.speed_until = self.time + 1.05
+            elif v.get("effect") == "jump":
+                self.jump_until = self.time + 1.05
+            else:
+                self.invert_until = self.time + 1.05
     def update_traps(self, dt):
         for state in self.traps.values():
             v = state["v"]
@@ -158,7 +166,7 @@ class World:
             self.walk += dt*12
         for z in self.data["zones"]:
             v = z["variants"][self.director.selected[z["id"]]]
-            if self.p.centerx >= v["trigger"]["x"]:
+            if v["trigger"]["x"] <= self.p.centerx <= self.original[v["target_id"]].right:
                 self.trigger(z)
         self.update_traps(dt)
         if self.dead:
@@ -166,11 +174,11 @@ class World:
         if self.time < self.invert_until:
             axis = -axis
         if jump and self.grounded:
-            self.vy = -JUMP
+            self.vy = -JUMP * (1.18 if self.time < self.jump_until else 1.0)
             self.grounded = False
             self.support = None
         solids = [(k,r) for k,r in self.solids.items() if k not in self.hidden]
-        self.x = max(0, min(self.data["width"]-self.p.w, self.x+axis*SPEED*dt))
+        self.x = max(0, min(self.data["width"]-self.p.w, self.x+axis*SPEED*(.72 if self.time < self.speed_until else 1.0)*dt))
         self.p.x = round(self.x)
         for _, r in solids:
             if self.p.colliderect(r):
@@ -248,9 +256,9 @@ def draw_world(screen, world, font, small, debug=False, campaign=None):
             pg.draw.line(screen,blink,(r.centerx,r.y-160),(r.centerx,r.y-12),2)
         elif a=="boulder":
             x=r.left-140 if v["direction"]>0 else r.right+140
-            pg.draw.circle(screen,blink,(x+32,r.y-32),32,3)
+            pg.draw.circle(screen,blink,(x+41,r.y-41),41,3)
         elif a=="physics":
-            screen.blit(small.render("! CONTROLES !",True,blink),(r.x,r.y-48))
+            screen.blit(small.render({"speed":"! LENTITUD !","jump":"! SALTO ALTO !"}.get(v.get("effect"),"! CONTROLES !"),True,blink),(r.x,r.y-48))
         else:
             screen.blit(font.render("!",True,blink),(r.centerx-5,r.y-42))
     for h in world.hazards:
@@ -259,8 +267,8 @@ def draw_world(screen, world, font, small, debug=False, campaign=None):
             for x in range(r.x,r.right-4,15):
                 pg.draw.polygon(screen,RED,[(x,r.bottom),(x+7,r.top),(min(x+15,r.right),r.bottom)])
         elif h["kind"]=="boulder":
-            pg.draw.circle(screen,(135,115,121),r.center,32)
-            pg.draw.circle(screen,RED,r.center,32,3)
+            pg.draw.circle(screen,(135,115,121),r.center,r.w//2)
+            pg.draw.circle(screen,RED,r.center,r.w//2,3)
             pg.draw.line(screen,(82,66,78),r.center,(r.centerx+18,r.centery-20),4)
         elif h["kind"]=="projectile":
             pg.draw.ellipse(screen,GOLD,r)
@@ -291,6 +299,9 @@ def draw_world(screen, world, font, small, debug=False, campaign=None):
     zone=next((z for z in reversed(world.data["zones"]) if world.p.centerx>=z["x"]),"")
     if zone:
         screen.blit(small.render(zone["name"],True,GOLD),(18,82))
+    effect = "LENTITUD" if world.time < world.speed_until else "SALTO ALTO" if world.time < world.jump_until else "CONTROLES INVERTIDOS" if world.time < world.invert_until else ""
+    if effect:
+        screen.blit(small.render(effect,True,GOLD),(W-240,82))
     if debug:
         for i,z in enumerate(world.data["zones"]):
             v=z["variants"][world.director.selected[z["id"]]]

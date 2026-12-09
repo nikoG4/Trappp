@@ -9,3 +9,8 @@
 - HEAD 13edd394: Actions 48209708594 verde, artefacto 16240017467 confirmado no expirado.
 - Cuatro mapas rediseñados con perfiles, distancias, alturas y nombres propios; se conserva el primero. Sensores por variante, avisos escalonados 850–550 ms y selección ponderada por historial, causa y proximidad. Roca acelerada.
 - Añadida prueba de envolvente geométrica conservadora y sensores. No equivale a recorrido completo; CI pendiente. Siguiente: probar recorridos con física real, corregir obstáculos y añadir variedad visual/mecánica. Revisar CI antes de otro push.
+
+## 9 diciembre — ronda 5
+- HEAD 49f05a8: Actions 48224856823 verde, artefacto 16247351706 no expirado, pruebas y empaquetado confirmados.
+- Añadidos efectos de lentitud y salto alto, indicador visible, roca de 82 px y límite espacial de sensores. Pruebas de activación para todas las variantes de los cinco mapas y recorrido físico base sin sensores, sin teletransporte. Nuevas pruebas pendientes de CI; si falla el recorrido, revisar posición de salto y geometría antes de afirmar solvabilidad.
+- Siguiente: corregir resultados CI, probar recorridos con trampas activas y pulir arte visual. No se integra IA.

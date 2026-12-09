@@ -19,4 +19,4 @@ A/D o flechas para caminar, espacio/W/arriba para saltar (mantener repite), R pa
 - Actions: pruebas y empaquetado Windows portable.
 
 ## Limitaciones MVP
-El aviso es un mínimo temporal, no una prueba formal de que todas las combinaciones sean superables. Los cinco mapas tienen geometrías y perfiles de altura diferenciados; falta validar recorridos completos con trampas activas. Falta playtesting completo, audio, catálogo extendido y director Ollama. La geometría es fija; los objetos dinámicos pueden moverse o desaparecer durante el intento y vuelven a su posición al reiniciar.
+El aviso es un mínimo temporal, no una prueba formal de que todas las combinaciones sean superables. Los cinco mapas tienen geometrías y perfiles de altura diferenciados; falta validar recorridos completos con trampas activas. Falta playtesting completo y audio. La IA queda fuera del MVP. Las variantes físicas incluyen inversión, lentitud y salto alto; la prueba de recorrido base desactiva sensores explícitamente. La geometría es fija; los objetos dinámicos pueden moverse o desaparecer durante el intento y vuelven a su posición al reiniciar.

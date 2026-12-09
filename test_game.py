@@ -37,7 +37,7 @@ class Tests(unittest.TestCase):
                 self.assertTrue(s["fired"])
                 a=v["action"]
                 if a=="open": self.assertIn(v["target_id"],self.w.hidden)
-                elif a=="physics": self.assertGreater(self.w.invert_until,self.w.time)
+                elif a=="physics": self.assertGreater(max(self.w.invert_until,self.w.speed_until,self.w.jump_until),self.w.time)
                 elif a=="move":
                     self.w.time+=.2
                     self.w.update_traps(DT)
@@ -88,6 +88,42 @@ class Tests(unittest.TestCase):
                     self.assertGreaterEqual(v["trigger"]["x"],target["x"]-180)
                     self.assertLess(v["trigger"]["x"],target["x"])
         self.assertEqual(len(layouts),5)
+    def test_all_campaign_variants(self):
+        for level in Campaign(seed=1).levels:
+            w=World(level,seed=1)
+            for z in level["zones"]:
+                for i,v in enumerate(z["variants"]):
+                    with self.subTest(level=level["title"],variant=v["id"]):
+                        w.reset()
+                        w.director.selected[z["id"]]=i
+                        w.trigger(z)
+                        w.time=v["warning"]-.001
+                        w.update_traps(DT)
+                        self.assertFalse(w.traps[z["id"]]["fired"])
+                        w.time=v["warning"]+.001
+                        w.update_traps(DT)
+                        self.assertTrue(w.traps[z["id"]]["fired"])
+                        if v["action"]=="physics":
+                            self.assertGreater(max(w.invert_until,w.speed_until,w.jump_until),w.time)
+                        if v["action"]=="boulder":
+                            self.assertEqual(w.hazards[0]["r"].w,82)
+    def test_physical_routes_without_traps(self):
+        # Baseline traversal using actual World.step, never teleporting.
+        # Disable sensors only: this is not a proof of active-trap solvability.
+        for level in Campaign(seed=1).levels:
+            w=World(level,seed=1)
+            w.trigger=lambda z: None
+            objs=sorted(w.original.values(),key=lambda r:r.x)
+            for _ in range(120*45):
+                jump=False
+                if w.grounded and w.support:
+                    r=w.original[w.support]
+                    nxt=next((o for o in objs if o.x>=r.right),None)
+                    if nxt and (nxt.x>r.right or nxt.top<r.top):
+                        jump=w.p.right>=r.right-20
+                w.step(1,jump)
+                if w.won or w.dead: break
+            self.assertTrue(w.won,(level["title"],w.p.topleft,w.cause))
     def test_render(self):
         pg.init()
         s=pg.Surface((960,600))
