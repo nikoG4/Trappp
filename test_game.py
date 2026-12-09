@@ -114,14 +114,20 @@ class Tests(unittest.TestCase):
             w=World(level,seed=1)
             w.trigger=lambda z: None
             objs=sorted(w.original.values(),key=lambda r:r.x)
+            landing=None
             for _ in range(120*45):
                 jump=False
+                axis=1
                 if w.grounded and w.support:
+                    landing=None
                     r=w.original[w.support]
                     nxt=next((o for o in objs if o.x>=r.right),None)
                     if nxt and (nxt.x>r.right or nxt.top<r.top):
                         jump=w.p.right>=r.right-20
-                w.step(1,jump)
+                        if jump: landing=nxt
+                if landing is not None and w.p.centerx>=landing.centerx:
+                    axis=0
+                w.step(axis,jump)
                 if w.won or w.dead: break
             self.assertTrue(w.won,(level["title"],w.p.topleft,w.cause))
     def test_render(self):

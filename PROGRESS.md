@@ -14,3 +14,8 @@
 - HEAD 49f05a8: Actions 48224856823 verde, artefacto 16247351706 no expirado, pruebas y empaquetado confirmados.
 - Añadidos efectos de lentitud y salto alto, indicador visible, roca de 82 px y límite espacial de sensores. Pruebas de activación para todas las variantes de los cinco mapas y recorrido físico base sin sensores, sin teletransporte. Nuevas pruebas pendientes de CI; si falla el recorrido, revisar posición de salto y geometría antes de afirmar solvabilidad.
 - Siguiente: corregir resultados CI, probar recorridos con trampas activas y pulir arte visual. No se integra IA.
+
+## 9 diciembre — ronda 6
+- HEAD 81f3b3d: CI 48240315204 falló exclusivamente en recorrido base de Las catacumbas (1523,625, caída); 8/9 pruebas pasaron, sin artefacto nuevo. Artefacto estable 16247351706 confirmado vigente.
+- Corregido piloto de prueba para frenar en centro de plataforma objetivo en vez de mantener avance durante todo salto descendente; conserva física real, sin teletransporte ni cambios de geometría. Simulación auxiliar JS reprodujo cinco recorridos exitosos; falta confirmación pygame. Mejoras de fondos y materiales por tema.
+- Siguiente: revisar CI y corregir cualquier ruta restante; probar rutas con trampas activas y verificar artefacto final.

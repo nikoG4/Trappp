@@ -228,18 +228,35 @@ class Campaign:
 
 def draw_world(screen, world, font, small, debug=False, campaign=None):
     cam = max(0, min(world.data["width"]-W, world.p.centerx-300))
-    screen.fill(tuple(world.data.get('palette', BG)))
+    palette=tuple(world.data.get('palette', BG))
+    screen.fill(palette)
+    tint=lambda amount: tuple(max(0,min(255,c+amount)) for c in palette)
+    theme=campaign.index if campaign else 0
+    for i in range(7):
+        bx=(i*260-int(cam*.12))%(W+260)-130
+        if theme in (1,3):
+            pg.draw.polygon(screen,tint(12),[(bx,75),(bx+110,75),(bx+175,510),(bx-55,510)])
+        elif theme in (2,4):
+            pg.draw.line(screen,tint(25),(bx,75),(bx+170,520),8)
+            pg.draw.line(screen,tint(18),(bx+170,75),(bx,520),5)
+        else:
+            pg.draw.rect(screen,tint(12),(bx,100,110,420),border_radius=12)
     for i in range(9):
         bx = (i*230-int(cam*.23))% (W+250)-100
-        pg.draw.rect(screen,(25,35,53),(bx,110+(i%3)*43,130,390))
-        pg.draw.rect(screen,(33,46,66),(bx+25,160+(i%3)*43,12,90))
+        pg.draw.rect(screen,tint(9),(bx,110+(i%3)*43,130,390))
+        pg.draw.rect(screen,tint(20),(bx+25,160+(i%3)*43,12,90))
     for x in range(-int(cam*.55)%160,W,160):
-        pg.draw.line(screen,(38,49,69),(x,75),(x,520),2)
+        pg.draw.line(screen,tint(22),(x,75),(x,520),2)
     for k,r in world.solids.items():
         if k in world.hidden: continue
         q=r.move(-cam,0)
-        pg.draw.rect(screen,(54,68,89),q,border_radius=4)
-        pg.draw.rect(screen,(94,116,135),(q.x,q.y,q.w,8),border_radius=3)
+        if q.right<0 or q.left>W: continue
+        pg.draw.rect(screen,tint(39),q,border_radius=4)
+        pg.draw.rect(screen,tint(78),(q.x,q.y,q.w,8),border_radius=3)
+        for yy in range(q.y+22,q.bottom,28):
+            pg.draw.line(screen,tint(29),(q.left,yy),(q.right,yy),2)
+            for xx in range(q.x+((yy//28)%2)*24,q.right,48):
+                pg.draw.line(screen,tint(29),(xx,yy),(xx,min(q.bottom,yy+28)),2)
         for x in range(q.x+12,q.right-6,32):
             pg.draw.line(screen,(44,56,75),(x,q.y+12),(x,min(q.bottom,q.y+36)),2)
     for state in world.traps.values():
