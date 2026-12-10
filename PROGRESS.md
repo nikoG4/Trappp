@@ -24,3 +24,8 @@
 - HEAD dca711a: Actions 48249020387 verde; pruebas unittest y empaquetado confirmados, artefacto 16257013382 vigente (16840362 bytes). Los cinco recorridos base sin trampas pasan en Pygame.
 - Añadida prueba física de reacción con sensor y púas activos en arena controlada: retroceder ante aviso, esperar y alcanzar meta; ignorar aviso causa muerte y mutación. No equivale a recorrido completo de campaña con trampas activas. CI de esta prueba pendiente.
 - Última ronda: verificar CI, corregir si falla y entregar último artefacto verde. No introducir cambios arriesgados.
+
+## 10 diciembre — segunda noche
+- HEAD bc7e527: Actions 48257633523 verde; pasos unittest, PyInstaller y subida confirmados. Artefacto 16261297825 vigente, 16839729 bytes.
+- Menú inicial, selección directa 1–5, pausa P y regreso con Escape; prueba de selección, respawn y transición. Se conserva campaña y geometría. Pruebas nuevas pendientes de CI; no ejecutadas localmente.
+- Siguiente: revisar CI, diagnóstico exportable y recorridos con trampas activas; no afirmar solvabilidad completa.

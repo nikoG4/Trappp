@@ -208,13 +208,15 @@ class World:
             self.won = True
 
 class Campaign:
-    def __init__(self, seed=None):
+    def __init__(self, seed=None, start_level=0):
         self.levels = load_campaign()
-        self.index = 0
+        if not 0 <= start_level < len(self.levels):
+            raise ValueError('Invalid start level')
+        self.index = start_level
         self.seed = seed
         self.total_deaths = 0
         self.finished = False
-        self.world = World(self.levels[0], seed)
+        self.world = World(self.levels[self.index], None if seed is None else seed+self.index)
     def advance(self):
         if not self.world.won or self.finished:
             return False
@@ -342,17 +344,38 @@ def main():
     world=campaign.world
     acc=0.; death_timer=0.; win_timer=0.; debug=False
     running=True
+    menu=True
+    paused=False
     while running:
         elapsed=min(clock.tick(60)/1000,.1)
         for e in pg.event.get():
             if e.type==pg.QUIT: running=False
             elif e.type==pg.KEYDOWN:
-                if e.key==pg.K_ESCAPE: running=False
+                if e.key==pg.K_ESCAPE:
+                    if menu: running=False
+                    else: menu=True; paused=False; acc=0.
+                elif menu:
+                    if e.key==pg.K_RETURN or pg.K_1<=e.key<=pg.K_5:
+                        start=0 if e.key==pg.K_RETURN else e.key-pg.K_1
+                        campaign=Campaign(start_level=start);world=campaign.world
+                        menu=False;paused=False;acc=death_timer=win_timer=0.
+                elif e.key==pg.K_p:
+                    paused=not paused;acc=0.
                 elif e.key==pg.K_F3: debug=not debug
                 elif e.key==pg.K_r:
                     if world.won and campaign.index==len(campaign.levels)-1:
                         campaign=Campaign();world=campaign.world;win_timer=0.
                     elif not world.dead: world.die("reinicio")
+        if menu or paused:
+            screen.fill(BG)
+            lines=["TRAPPP", "ENTER: campaña completa"] + [
+                f"{i+1}: {level['title']}" for i,level in enumerate(campaign.levels)
+            ] + ["ESC: salir"] if menu else ["PAUSA", "P: continuar", "ESC: menú principal"]
+            for i,line in enumerate(lines):
+                label=(font if i==0 else small).render(line,True,ICE if i==0 else GOLD)
+                screen.blit(label,label.get_rect(center=(W//2,100+i*48)))
+            pg.display.flip()
+            continue
         keys=pg.key.get_pressed()
         axis=int(keys[pg.K_d] or keys[pg.K_RIGHT])-int(keys[pg.K_a] or keys[pg.K_LEFT])
         jump=keys[pg.K_SPACE] or keys[pg.K_w] or keys[pg.K_UP]

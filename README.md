@@ -7,7 +7,7 @@ MVP de plataformas 2D con Python 3.14 y Pygame-CE. Campaña de cinco niveles con
 py -3.14 -m pip install -r requirements.txt
 py -3.14 game.py
 ```
-A/D o flechas para caminar, espacio/W/arriba para saltar (mantener repite), R para reiniciar y mutar, F3 para depurar, Escape para salir.
+A/D o flechas para caminar, espacio/W/arriba para saltar (mantener repite), R para reiniciar y mutar, F3 para depurar, P para pausar, Escape para volver al menú (o salir desde el menú). Enter inicia campaña; 1–5 permiten comenzar directamente en cualquier nivel.
 
 ## Arquitectura
 - campaign.json: cinco mapas con geometría fija y transición automática.

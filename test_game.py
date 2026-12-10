@@ -71,6 +71,19 @@ class Tests(unittest.TestCase):
             self.assertEqual(c.advance(),i<4)
         self.assertTrue(c.finished)
         self.assertEqual(c.total_deaths+c.world.deaths,5)
+    def test_select_level(self):
+        for i in range(5):
+            c=Campaign(seed=7,start_level=i)
+            self.assertEqual(c.index,i)
+            self.assertEqual(c.world.data,c.levels[i])
+            c.world.die("test")
+            c.world.reset()
+            self.assertEqual(c.world.p.topleft,tuple(c.levels[i]["spawn"]))
+            c.world.won=True
+            self.assertEqual(c.advance(),i<4)
+        for invalid in (-1,5):
+            with self.assertRaises(ValueError):
+                Campaign(start_level=invalid)
     def test_distinct_layouts_and_jump_envelope(self):
         c=Campaign(seed=3)
         layouts=set()
