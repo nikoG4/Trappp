@@ -2,6 +2,7 @@ import json
 import math
 import random
 import sys
+from diagnostics import Diagnostics
 from pathlib import Path
 import pygame as pg
 
@@ -213,10 +214,10 @@ class Campaign:
         if not 0 <= start_level < len(self.levels):
             raise ValueError('Invalid start level')
         self.index = start_level
-        self.seed = seed
+        self.seed = random.SystemRandom().randrange(2**32) if seed is None else seed
         self.total_deaths = 0
         self.finished = False
-        self.world = World(self.levels[self.index], None if seed is None else seed+self.index)
+        self.world = World(self.levels[self.index], self.seed+self.index)
     def advance(self):
         if not self.world.won or self.finished:
             return False
@@ -225,7 +226,7 @@ class Campaign:
             return False
         self.total_deaths += self.world.deaths
         self.index += 1
-        self.world = World(self.levels[self.index], None if self.seed is None else self.seed+self.index)
+        self.world = World(self.levels[self.index], self.seed+self.index)
         return True
 
 def draw_world(screen, world, font, small, debug=False, campaign=None):
@@ -343,6 +344,8 @@ def main():
     campaign=Campaign()
     world=campaign.world
     acc=0.; death_timer=0.; win_timer=0.; debug=False
+    diagnostics=Diagnostics()
+    report_status=''
     running=True
     menu=True
     paused=False
@@ -351,13 +354,16 @@ def main():
         for e in pg.event.get():
             if e.type==pg.QUIT: running=False
             elif e.type==pg.KEYDOWN:
-                if e.key==pg.K_ESCAPE:
+                if e.key==pg.K_F8:
+                    report_status=diagnostics.export()
+                elif e.key==pg.K_ESCAPE:
                     if menu: running=False
                     else: menu=True; paused=False; acc=0.
                 elif menu:
                     if e.key==pg.K_RETURN or pg.K_1<=e.key<=pg.K_5:
                         start=0 if e.key==pg.K_RETURN else e.key-pg.K_1
                         campaign=Campaign(start_level=start);world=campaign.world
+                        diagnostics.start(campaign.seed, campaign.index, world)
                         menu=False;paused=False;acc=death_timer=win_timer=0.
                 elif e.key==pg.K_p:
                     paused=not paused;acc=0.
@@ -365,6 +371,7 @@ def main():
                 elif e.key==pg.K_r:
                     if world.won and campaign.index==len(campaign.levels)-1:
                         campaign=Campaign();world=campaign.world;win_timer=0.
+                        diagnostics.start(campaign.seed, campaign.index, world)
                     elif not world.dead: world.die("reinicio")
         if menu or paused:
             screen.fill(BG)
@@ -374,6 +381,8 @@ def main():
             for i,line in enumerate(lines):
                 label=(font if i==0 else small).render(line,True,ICE if i==0 else GOLD)
                 screen.blit(label,label.get_rect(center=(W//2,100+i*48)))
+            screen.blit(small.render('F8: exportar diagnóstico',True,ICE),(18,H-48))
+            screen.blit(small.render(report_status,True,GOLD),(18,H-25))
             pg.display.flip()
             continue
         keys=pg.key.get_pressed()
@@ -382,16 +391,21 @@ def main():
         acc+=elapsed
         while acc>=DT:
             world.step(axis,jump)
+            diagnostics.observe(world,axis,jump)
             acc-=DT
         if world.dead:
             death_timer+=elapsed
             if death_timer>=.7:
                 world.reset();death_timer=0.
+                diagnostics.start(campaign.seed, campaign.index, world)
         if world.won and not campaign.finished:
             win_timer+=elapsed
             if win_timer>=1.2:
-                campaign.advance();world=campaign.world;win_timer=0.
+                advanced=campaign.advance();world=campaign.world;win_timer=0.
+                if advanced: diagnostics.start(campaign.seed, campaign.index, world)
         draw_world(screen,world,font,small,debug,campaign)
+        if report_status:
+            screen.blit(small.render(report_status,True,GOLD),(18,H-25))
         pg.display.flip()
     pg.quit()
 

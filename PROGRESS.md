@@ -29,3 +29,8 @@
 - HEAD bc7e527: Actions 48257633523 verde; pasos unittest, PyInstaller y subida confirmados. Artefacto 16261297825 vigente, 16839729 bytes.
 - Menú inicial, selección directa 1–5, pausa P y regreso con Escape; prueba de selección, respawn y transición. Se conserva campaña y geometría. Pruebas nuevas pendientes de CI; no ejecutadas localmente.
 - Siguiente: revisar CI, diagnóstico exportable y recorridos con trampas activas; no afirmar solvabilidad completa.
+
+## 10 diciembre — diagnóstico
+- HEAD d8071db: Actions 48484379229 verde; unittest, PyInstaller y subida exitosos; artefacto 16371559179 vigente (16839894 bytes).
+- Añadido diagnóstico local acotado, exportación F8 a ZIP, semilla explícita reproducible y prueba de exportación/deduplicación. Sin cambios de geometría. Prueba nueva pendiente de CI; no ejecutada localmente.
+- Siguiente: comprobar CI y artefacto, corregir regresiones y validar recorridos activos. El diagnóstico no prueba solvabilidad ni captura excepciones de proceso.
